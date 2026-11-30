@@ -35,7 +35,7 @@ reach it, and whether the mitigations actually stop that.
                                 |                      ether3        ether4
                       +---------+---------+          (lan-b)       (lan-b-kali)
                       |     admin-pc      |              |              |
-                      |   192.168.1.x     |      +-------+--------+  +----+------+
+                      |   192.168.1.x     |      +-------+--------+  +--+--------+
                       +-------------------+      |   printer-f3   |  |  Kali     |
                                                  |   192.168.2.10 |  |(attacker) |
                                                  |    (static)    |  +-----------+
