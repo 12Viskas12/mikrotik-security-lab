@@ -14,8 +14,8 @@ reach it, and whether the mitigations actually stop that.
                                             |
                                (VirtualBox NAT, DHCP client)
                                             | ether1
-                          +-------------------------------------+
-                          |               MT-CORE                |
+                          +---------------------------------------+
+                          |               MT-CORE                 |
                           |  ether2   192.168.56.11  <------------+--- Host-Only vboxnet0
                           |                                       |     (management network,
                           |  ether3                      ether4   |      reachable only from
@@ -23,22 +23,22 @@ reach it, and whether the mitigations actually stop that.
                  10.0.1.0/30   |                             |   10.0.3.0/30
                    (link-a)    |                             |    (link-b)
                                |                             |
-                     +---------+---------+         +---------+---------+
-                     |        MT-A        |         |        MT-B        |
-                     |  ether2  10.0.1.2/30|         |  ether2  10.0.3.2/30|
-                     |  ether1  192.168.56.12|       |  ether1  192.168.56.13|
-                     |  ether3 -> LAN-A    |         |  br-lan -> LAN-B    |
-                     |  192.168.1.1/24     |         |  192.168.2.1/24     |
-                     |                     |         |  arp=reply-only     |
-                     |                     |         |  dhcp-snooping=yes  |
-                     +----------+----------+         +----+-----------+---+
+                     +---------+-------------+         +-----+-------------------+
+                     |        MT-A           |         |        MT-B             |
+                     |  ether2  10.0.1.2/30  |         |  ether2  10.0.3.2/30    |
+                     |  ether1  192.168.56.12|         |ether1  192.168.56.13    |
+                     |  ether3 -> LAN-A      |         |  br-lan -> LAN-B        |
+                     |  192.168.1.1/24       |         |  192.168.2.1/24         |
+                     |                       |         |  arp=reply-only         |
+                     |                       |         |  dhcp-snooping=yes      |
+                     +----------+------------+         +-+-------------+---------+
                                 |                      ether3        ether4
                       +---------+---------+          (lan-b)       (lan-b-kali)
                       |     admin-pc      |              |              |
-                      |   192.168.1.x     |     +--------+------+  +----+----+
-                      +-------------------+     |   printer-f3   |  |  Kali   |
-                                                 |   192.168.2.10 |  |(attacker)|
-                                                 |    (static)    |  +---------+
+                      |   192.168.1.x     |      +---------+------+  +----+------+
+                      +-------------------+      |   printer-f3   |  |  Kali     |
+                                                 |   192.168.2.10 |  |(attacker) |
+                                                 |    (static)    |  +-----------+
                                                  +--------+-------+
                                                           |  (same L2 segment
                                                  +--------+-------+   lan-b, port ether3)
@@ -55,19 +55,19 @@ reach it, and whether the mitigations actually stop that.
 
 ## Addressing
 
-| Node       | Interface | Address               | Role                         |
+| Node       | Interface | Address               | Role                           |
 |------------|-----------|------------------------|-------------------------------|
 | MT-CORE    | ether1    | DHCP (VirtualBox NAT)  | internet uplink, masquerade   |
 | MT-CORE    | ether2    | 192.168.56.11/24       | management (Host-Only)        |
-| MT-CORE    | ether3    | 10.0.1.1/30             | link to MT-A                  |
-| MT-CORE    | ether4    | 10.0.3.1/30             | link to MT-B                  |
+| MT-CORE    | ether3    | 10.0.1.1/30            | link to MT-A                  |
+| MT-CORE    | ether4    | 10.0.3.1/30            | link to MT-B                  |
 | MT-A       | ether1    | 192.168.56.12/24       | management                    |
-| MT-A       | ether2    | 10.0.1.2/30             | link to MT-CORE                |
-| MT-A       | ether3    | 192.168.1.1/24         | LAN-A, DHCP server             |
+| MT-A       | ether2    | 10.0.1.2/30            | link to MT-CORE               |
+| MT-A       | ether3    | 192.168.1.1/24         | LAN-A, DHCP server            |
 | MT-B       | ether1    | 192.168.56.13/24       | management                    |
-| MT-B       | ether2    | 10.0.3.2/30             | link to MT-CORE                |
-| MT-B       | br-lan (ether3+ether4) | 192.168.2.1/24 | LAN-B, DHCP server |
-| admin-pc   | n/a       | 192.168.1.10 (MAC AA:BB:CC:00:00:01) | LAN-A client |
+| MT-B       | ether2    | 10.0.3.2/30            | link to MT-CORE               |
+| MT-B       | br-lan (ether3+ether4) | 192.168.2.1/24 | LAN-B, DHCP server       |
+| admin-pc   | n/a       | 192.168.1.10 (MAC AA:BB:CC:00:00:01) | LAN-A client    |
 | printer-f3 | n/a       | 192.168.2.10 (MAC AA:BB:CC:00:00:10), static lease | printer, port ether3 (lan-b) |
 | camera-f2  | n/a       | 192.168.2.200 (MAC 08:00:27:6B:61:F5), static lease | legitimate LAN-B client, port ether3 (lan-b) |
 | Kali       | n/a       | pool 192.168.2.100-200 | attacker, port ether4 (lan-b-kali) |
